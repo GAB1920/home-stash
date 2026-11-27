@@ -1,0 +1,23 @@
+# Personal inventory data — never commit
+data/
+*.csv
+*.json
+!package.json
+*.txt
+items-page-*.xml
+cont-page-*.xml
+*.xml.dump
+screen-*.png
+*.png
+!docs/*.png
+
+# Android build output and secrets
+android/build/
+android/assets/
+*.apk
+*.keystore
+*.jks
+
+# macOS
+.DS_Store
+*.idsig

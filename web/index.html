@@ -1,0 +1,327 @@
+<title>Home Stash</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#1f6f5c">
+<style>
+  /* Layout: one narrow column of tappable rows, sticky search on top, action bar pinned to the bottom. */
+  :root{--bg:#f4f5f2;--card:#ffffff;--ink:#1c1e1b;--muted:#646a63;--line:#e0e3dc;--accent:#1f6f5c;--accent-ink:#ffffff;--accent-soft:#e2efea;--danger:#b3412f;--mark:#ffe58a;--mark-ink:#1c1e1b}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141614;--card:#1e211e;--ink:#ecefe9;--muted:#a1a89f;--line:#323631;--accent:#5fbfa3;--accent-ink:#0d1f1a;--accent-soft:#1c3530;--danger:#e2735f;--mark:#8a7420;--mark-ink:#fff7d6;color-scheme:dark}}
+  :root[data-theme="dark"]{--bg:#141614;--card:#1e211e;--ink:#ecefe9;--muted:#a1a89f;--line:#323631;--accent:#5fbfa3;--accent-ink:#0d1f1a;--accent-soft:#1c3530;--danger:#e2735f;--mark:#8a7420;--mark-ink:#fff7d6;color-scheme:dark}
+  *{box-sizing:border-box}
+  body{font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+  header{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:12px 8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line)}
+  .top{display:flex;gap:8px;align-items:center}
+  h1{font-size:20px;margin:0;flex:1;min-width:0;overflow-wrap:anywhere}
+  input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+  input:focus-visible,textarea:focus-visible,button:focus-visible,.row:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #search{margin-top:10px}
+  .crumbs{font-size:14px;color:var(--muted);margin-top:8px;display:flex;flex-wrap:wrap;gap:4px;min-height:20px}
+  .crumbs a{color:var(--accent);text-decoration:none}
+  main{padding-block:12px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .list{display:flex;flex-direction:column;gap:8px}
+  .row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+  .row.nav,.row .main{cursor:pointer}
+  .row .main{flex:1;min-width:0}
+  .row .title{font-weight:600;overflow-wrap:anywhere}
+  .row .sub{font-size:13px;color:var(--muted)}
+  .note{display:inline-block;font-size:12px;background:var(--accent-soft);color:var(--accent);border-radius:6px;padding:1px 6px;margin-left:6px;font-weight:500}
+  .count{font-size:13px;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  .qty{display:flex;align-items:center;gap:6px}
+  .qty b{min-width:22px;text-align:center;font-variant-numeric:tabular-nums}
+  .qty b.zero{color:var(--danger)}
+  button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--accent-soft);color:var(--accent);font-weight:600;cursor:pointer}
+  button.icon{padding:6px 10px;min-width:36px}
+  button.primary{background:var(--accent);color:var(--accent-ink)}
+  button.danger{background:transparent;color:var(--danger)}
+  button.ghost{background:transparent;color:var(--muted)}
+  .section{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:18px 2px 8px}
+  .empty{color:var(--muted);text-align:center;padding:32px 8px}
+  .banner{font-size:13px;color:var(--muted);background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin-bottom:10px}
+  .fab{position:fixed;left:0;right:0;bottom:0;padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));background:var(--bg);border-top:1px solid var(--line);display:flex;gap:8px}
+  .fab button{flex:1;min-width:0}
+  dialog{border:0;border-radius:16px;padding:0;width:min(92vw,440px);background:var(--card);color:var(--ink)}
+  dialog::backdrop{background:#0006}
+  dialog form{padding:18px;display:flex;flex-direction:column;gap:10px}
+  dialog h2{margin:0 0 4px;font-size:18px}
+  dialog p{margin:0;color:var(--muted)}
+  dialog label{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+  .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:6px;flex-wrap:wrap}
+  .actions .spacer{flex:1}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+  .stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+  .stat span{font-size:12px;color:var(--muted)}
+  mark{background:var(--mark);color:var(--mark-ink);border-radius:3px}
+  .toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+  .toast.show{opacity:1}
+  @media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+
+<header>
+  <div class="top">
+    <h1 id="title">Home Stash</h1>
+    <button class="icon ghost" id="menuBtn" aria-label="Import and export">⋯</button>
+  </div>
+  <input id="search" type="search" placeholder="Where is my…" autocomplete="off" aria-label="Search everything">
+  <nav class="crumbs" id="crumbs"></nav>
+</header>
+<main id="view"><div class="empty">Loading your stash…</div></main>
+<div class="fab" id="fab"></div>
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="itemDlg"><form method="dialog" id="itemForm">
+  <h2 id="itemDlgTitle">Item</h2>
+  <label>Name<input id="f-name" name="name" required></label>
+  <label>Quantity<input id="f-qty" name="qty" type="number" min="0" step="1" value="1"></label>
+  <label>Note (amount, opened, expiry…)<input id="f-note" name="note"></label>
+  <label>Room<input id="f-room" name="room" list="roomList" required></label>
+  <label>Container<input id="f-cont" name="container" list="contList" required></label>
+  <div class="actions"><button type="button" class="danger" id="itemDelete">Delete</button><span class="spacer"></span><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="ok" class="primary">Save</button></div>
+</form></dialog>
+
+<dialog id="placeDlg"><form method="dialog" id="placeForm">
+  <h2 id="placeDlgTitle">Rename</h2>
+  <label id="placeRoomWrap">Room<input id="p-room" name="room" list="roomList"></label>
+  <label>Name<input id="p-name" name="name" required></label>
+  <div class="actions"><button type="button" class="danger" id="placeDelete">Delete</button><span class="spacer"></span><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="ok" class="primary">Save</button></div>
+</form></dialog>
+
+<dialog id="nameDlg"><form method="dialog" id="nameForm">
+  <h2 id="nameDlgTitle">New</h2>
+  <label>Name<input id="n-name" name="name" required></label>
+  <div class="actions"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="ok" class="primary">Add</button></div>
+</form></dialog>
+
+<dialog id="confirmDlg"><form method="dialog">
+  <h2 id="confirmTitle">Are you sure?</h2>
+  <p id="confirmText"></p>
+  <div class="actions"><button value="cancel" class="ghost">Cancel</button><button value="ok" class="primary" id="confirmOk">Delete</button></div>
+</form></dialog>
+
+<dialog id="menuDlg"><form method="dialog">
+  <h2>Import &amp; export</h2>
+  <label>Import a CSV file (columns: room, container, name, qty, note)<input type="file" id="importFile" accept=".csv,.json,text/csv,application/json"></label>
+  <button type="button" id="pasteBtn">Paste a list as text…</button>
+  <button type="button" id="exportCsv">Export CSV</button>
+  <button type="button" id="exportJson">Export backup (JSON)</button>
+  <div class="actions"><button value="cancel" class="ghost">Close</button></div>
+</form></dialog>
+
+<dialog id="pasteDlg"><form method="dialog" id="pasteForm">
+  <h2>Paste a list</h2>
+  <label>Room<input id="t-room" name="room" list="roomList" required></label>
+  <label>Paste text. A line ending in “:” or starting with “#” starts a new container. “Rice x2” or “Rice - 2” sets the quantity.
+    <textarea id="t-text" name="text" rows="10" placeholder="Top shelf:&#10;Rice x2&#10;Lentils - 3&#10;Coffee beans - 550g"></textarea></label>
+  <div class="actions"><button value="cancel" class="ghost" formnovalidate>Cancel</button><button value="ok" class="primary">Import</button></div>
+</form></dialog>
+
+<datalist id="roomList"></datalist><datalist id="contList"></datalist>
+
+<script>
+const LKEY='homestash.v1';
+let S={items:[],places:[]};        // places: [{id,room,container|null}] keep empty rooms/containers
+let route={room:null,container:null};
+let db=null,ready=false,offlineNote='';
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cmp=(a,b)=>String(a).localeCompare(String(b),undefined,{sensitivity:'base',numeric:true});
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2400)}
+
+/* ---------- storage: account database when available, this browser otherwise ---------- */
+let queue=Promise.resolve();
+function enqueue(fn){queue=queue.then(fn).catch(e=>{console.error(e);toast(e&&e.code==='quota_exceeded'?'Storage is full. Delete some items first.':'Could not save a change. Check your connection.')});return queue}
+const clean=i=>({room:i.room,container:i.container,name:i.name,qty:+i.qty||0,note:i.note||''});
+function putItem(i){if(db)enqueue(()=>db.doc('items/'+i.id).set(clean(i)));else saveLocal()}
+function dropItem(id){if(db)enqueue(()=>db.doc('items/'+id).delete());else saveLocal()}
+function putPlace(p){if(db)enqueue(()=>db.doc('places/'+p.id).set({room:p.room,container:p.container||null}));else saveLocal()}
+function dropPlace(id){if(db)enqueue(()=>db.doc('places/'+id).delete());else saveLocal()}
+function saveLocal(){try{localStorage.setItem(LKEY,JSON.stringify(S))}catch(e){}}
+function loadLocal(){try{const s=JSON.parse(localStorage.getItem(LKEY));if(s&&s.items)return s}catch(e){}return {items:(window.SEED||[]).map(x=>({...x})),places:[]}}
+
+async function boot(){
+  const c=window.claude&&await window.claude.use('db').catch(()=>null);
+  if(!c){S=loadLocal();ready=true;render();return}
+  db=c;
+  const timer=setTimeout(()=>{offlineNote='Can’t reach your saved stash right now. Changes will sync when the connection returns.';render()},10000);
+  let gotItems=false,gotPlaces=false;
+  const done=snap=>{if(!snap.metadata.fromCache){clearTimeout(timer);offlineNote=''}};
+  db.collection('items').onSnapshot(snap=>{S.items=snap.docs.map(d=>({id:d.id,...d.data()}));gotItems=true;done(snap);ready=gotItems&&gotPlaces;render()},err=>{clearTimeout(timer);offlineNote='Your saved stash could not be loaded ('+err.code+'). Reload the page to try again.';ready=true;render()});
+  db.collection('places').onSnapshot(snap=>{S.places=snap.docs.map(d=>({id:d.id,...d.data()}));gotPlaces=true;done(snap);ready=gotItems&&gotPlaces;render()},()=>{gotPlaces=true;ready=gotItems;render()});
+}
+
+/* ---------- derived views ---------- */
+function rooms(){const r=new Set(S.items.map(i=>i.room));S.places.forEach(p=>r.add(p.room));return [...r].sort(cmp)}
+function containers(room){const c=new Set(S.items.filter(i=>i.room===room).map(i=>i.container));S.places.filter(p=>p.room===room&&p.container).forEach(p=>c.add(p.container));return [...c].sort(cmp)}
+function itemsIn(room,cont){return S.items.filter(i=>i.room===room&&(cont==null||i.container===cont)).sort((a,b)=>cmp(a.name,b.name))}
+
+function go(room=null,container=null){route={room,container};$('#search').value='';render();window.scrollTo(0,0)}
+
+function render(){
+  if(!ready){return}
+  const q=$('#search').value.trim();
+  $('#roomList').innerHTML=rooms().map(r=>`<option value="${esc(r)}">`).join('');
+  $('#contList').innerHTML=[...new Set(S.items.map(i=>i.container))].sort(cmp).map(c=>`<option value="${esc(c)}">`).join('');
+  const cr=[`<a href="#" data-go="home">Home</a>`];
+  if(route.room)cr.push('›',`<a href="#" data-go="room">${esc(route.room)}</a>`);
+  if(route.container)cr.push('›',`<span>${esc(route.container)}</span>`);
+  $('#crumbs').innerHTML=q?`<span>Searching everything</span>`:cr.join(' ');
+  $('#title').textContent=q?'Search':route.container||route.room||'Home Stash';
+  const note=offlineNote?`<div class="banner">${esc(offlineNote)}</div>`:'';
+  if(q)return renderSearch(q,note);
+  if(route.container)return renderContainer(note);
+  if(route.room)return renderRoom(note);
+  renderHome(note);
+}
+function renderHome(note){
+  const rs=rooms(),conts=new Set(S.items.map(i=>i.room+'\u0000'+i.container));S.places.filter(p=>p.container).forEach(p=>conts.add(p.room+'\u0000'+p.container));
+  let h=note+`<div class="stats"><div class="stat"><b>${rs.length}</b><span>rooms</span></div><div class="stat"><b>${conts.size}</b><span>containers</span></div><div class="stat"><b>${S.items.length}</b><span>items</span></div></div><div class="list">`;
+  h+=rs.map(r=>{const n=itemsIn(r).length,c=containers(r).length;return `<div class="row nav" tabindex="0" data-room="${esc(r)}"><div class="main"><div class="title">${esc(r)}</div><div class="sub">${c} container${c==1?'':'s'}</div></div><span class="count">${n} items ›</span></div>`}).join('');
+  $('#view').innerHTML=rs.length?h+'</div>':note+'<div class="empty">No rooms yet. Add your first room below, or import a list from the ⋯ menu.</div>';
+  fab([['+ Room',()=>addPlace('room')],['+ Item',()=>editItem()]]);
+}
+function renderRoom(note){
+  const cs=containers(route.room);
+  $('#view').innerHTML=note+`<div class="list">`+(cs.map(c=>{const n=itemsIn(route.room,c).length;return `<div class="row nav" tabindex="0" data-cont="${esc(c)}"><div class="main"><div class="title">${esc(c)}</div></div><span class="count">${n} items ›</span></div>`}).join('')||'<div class="empty">No containers in this room yet.</div>')+`</div>`;
+  fab([['Rename',()=>editPlace('room')],['+ Container',()=>addPlace('container')],['+ Item',()=>editItem(null,{room:route.room})]]);
+}
+function renderContainer(note){
+  const its=itemsIn(route.room,route.container);
+  $('#view').innerHTML=note+`<div class="list">`+(its.map(i=>itemRow(i)).join('')||'<div class="empty">Empty. Add an item below.</div>')+`</div>`;
+  fab([['Rename',()=>editPlace('container')],['+ Item',()=>editItem(null,{room:route.room,container:route.container})]]);
+}
+function itemRow(i,showWhere,q){
+  const hl=s=>q?esc(s).replace(new RegExp('('+q.split(/\s+/).map(w=>esc(w).replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','gi'),'<mark>$1</mark>'):esc(s);
+  return `<div class="row" data-item="${esc(i.id)}"><div class="main" tabindex="0"><div class="title">${hl(i.name)}${i.note?`<span class="note">${esc(i.note)}</span>`:''}</div>${showWhere?`<div class="sub">${esc(i.room)} › ${esc(i.container)}</div>`:''}</div>
+  <div class="qty"><button class="icon" data-dec="${esc(i.id)}" aria-label="One less ${esc(i.name)}">−</button><b class="${+i.qty?'':'zero'}">${+i.qty||0}</b><button class="icon" data-inc="${esc(i.id)}" aria-label="One more ${esc(i.name)}">+</button></div></div>`;
+}
+function renderSearch(q,note){
+  const words=q.toLowerCase().split(/\s+/);
+  const match=i=>{const hay=(i.name+' '+(i.note||'')+' '+i.container+' '+i.room).toLowerCase();return words.every(w=>hay.includes(w))};
+  const res=S.items.filter(match).sort((a,b)=>cmp(a.name,b.name));
+  const cs=[];new Set(S.items.map(i=>i.room+'\u0000'+i.container)).forEach(k=>{const [r,c]=k.split('\u0000');if(words.every(w=>(c+' '+r).toLowerCase().includes(w)))cs.push([r,c])});
+  let h=note;
+  if(cs.length)h+=`<div class="section">Containers</div><div class="list">`+cs.map(([r,c])=>`<div class="row nav" tabindex="0" data-room="${esc(r)}" data-cont="${esc(c)}"><div class="main"><div class="title">${esc(c)}</div><div class="sub">${esc(r)}</div></div><span class="count">›</span></div>`).join('')+`</div>`;
+  h+=`<div class="section">Items (${res.length})</div><div class="list">`+(res.map(i=>itemRow(i,true,q)).join('')||'<div class="empty">Nothing found.</div>')+`</div>`;
+  $('#view').innerHTML=h;
+  fab([['+ Add “'+q+'”',()=>editItem(null,{name:q})]]);
+}
+function fab(btns){const f=$('#fab');f.innerHTML='';btns.forEach(([t,fn],k)=>{const b=document.createElement('button');b.type='button';b.textContent=t;if(k===btns.length-1)b.className='primary';b.onclick=fn;f.appendChild(b)})}
+
+function activate(e){
+  const inc=e.target.closest('[data-inc]'),dec=e.target.closest('[data-dec]');
+  if(inc||dec){const it=S.items.find(i=>i.id===(inc||dec).dataset[inc?'inc':'dec']);if(!it)return;it.qty=Math.max(0,(+it.qty||0)+(inc?1:-1));putItem(it);render();return}
+  const itemEl=e.target.closest('[data-item]');
+  if(itemEl){editItem(S.items.find(i=>i.id===itemEl.dataset.item));return}
+  const row=e.target.closest('.row.nav');
+  if(row){if(row.dataset.cont)go(row.dataset.room||route.room,row.dataset.cont);else go(row.dataset.room)}
+}
+$('#view').addEventListener('click',activate);
+$('#view').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.target.closest('button'))activate(e)});
+$('#crumbs').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();a.dataset.go==='home'?go():go(route.room)});
+$('#search').addEventListener('input',render);
+
+/* ---------- in-page confirm and name prompts ---------- */
+function ask(title,text,ok='Delete'){return new Promise(res=>{$('#confirmTitle').textContent=title;$('#confirmText').textContent=text;$('#confirmOk').textContent=ok;const d=$('#confirmDlg');d.returnValue='';d.addEventListener('close',()=>res(d.returnValue==='ok'),{once:true});d.showModal()})}
+function askName(title){return new Promise(res=>{$('#nameDlgTitle').textContent=title;$('#n-name').value='';const d=$('#nameDlg');d.returnValue='';d.addEventListener('close',()=>res(d.returnValue==='ok'?$('#n-name').value.trim():''),{once:true});d.showModal()})}
+
+/* ---------- item editor ---------- */
+let editing=null;
+function editItem(item,defaults={}){
+  editing=item;const v=item||{name:'',qty:1,note:'',room:'',container:'',...defaults};
+  $('#itemDlgTitle').textContent=item?'Edit item':'New item';
+  $('#f-name').value=v.name||'';$('#f-qty').value=v.qty??1;$('#f-note').value=v.note||'';$('#f-room').value=v.room||'';$('#f-cont').value=v.container||'';
+  $('#itemDelete').hidden=!item;
+  $('#itemDlg').returnValue='';$('#itemDlg').showModal();
+}
+$('#itemDlg').addEventListener('close',()=>{
+  if($('#itemDlg').returnValue!=='ok')return;
+  const d={name:$('#f-name').value.trim(),qty:Math.max(0,parseInt($('#f-qty').value)||0),note:$('#f-note').value.trim(),room:$('#f-room').value.trim(),container:$('#f-cont').value.trim()};
+  if(!d.name||!d.room||!d.container)return;
+  let it;if(editing){it=Object.assign(editing,d)}else{it={id:uid(),...d};S.items.push(it)}
+  putItem(it);render();toast(editing?'Saved':'Added '+d.name);
+});
+$('#itemDelete').onclick=async()=>{
+  const it=editing;$('#itemDlg').close();
+  if(!it||!await ask('Delete item?',`“${it.name}” will be removed from ${it.container}.`))return;
+  S.items=S.items.filter(i=>i!==it);dropItem(it.id);render();toast('Deleted '+it.name);
+};
+
+/* ---------- rooms & containers ---------- */
+let placeMode=null;
+async function addPlace(kind){
+  const name=await askName(kind==='room'?'New room':'New container in '+route.room);if(!name)return;
+  const p=kind==='room'?{id:uid(),room:name,container:null}:{id:uid(),room:route.room,container:name};
+  S.places.push(p);putPlace(p);
+  kind==='room'?go(name):go(route.room,name);
+}
+function editPlace(kind){
+  placeMode=kind;
+  $('#placeDlgTitle').textContent=kind==='room'?'Rename room':'Edit container';
+  $('#placeRoomWrap').hidden=kind==='room';
+  $('#p-room').value=route.room;$('#p-name').value=kind==='room'?route.room:route.container;
+  $('#placeDlg').returnValue='';$('#placeDlg').showModal();
+}
+$('#placeDlg').addEventListener('close',()=>{
+  if($('#placeDlg').returnValue!=='ok')return;
+  const name=$('#p-name').value.trim(),room=$('#p-room').value.trim()||route.room;if(!name)return;
+  if(placeMode==='room'){
+    S.items.forEach(i=>{if(i.room===route.room){i.room=name;putItem(i)}});S.places.forEach(p=>{if(p.room===route.room){p.room=name;putPlace(p)}});go(name)}
+  else{
+    S.items.forEach(i=>{if(i.room===route.room&&i.container===route.container){i.room=room;i.container=name;putItem(i)}});S.places.forEach(p=>{if(p.room===route.room&&p.container===route.container){p.room=room;p.container=name;putPlace(p)}});go(room,name)}
+  toast('Saved');
+});
+$('#placeDelete').onclick=async()=>{
+  const mode=placeMode,r=route.room,c=route.container;$('#placeDlg').close();
+  const its=mode==='room'?itemsIn(r):itemsIn(r,c);
+  const what=mode==='room'?`room “${r}”`:`container “${c}”`;
+  if(!await ask('Delete '+(mode==='room'?'room':'container')+'?',`This deletes the ${what} and the ${its.length} item${its.length==1?'':'s'} in it.`))return;
+  const gone=new Set(its.map(i=>i.id));S.items=S.items.filter(i=>!gone.has(i.id));gone.forEach(dropItem);
+  const pg=S.places.filter(p=>p.room===r&&(mode==='room'||p.container===c));S.places=S.places.filter(p=>!pg.includes(p));pg.forEach(p=>dropPlace(p.id));
+  mode==='room'?go():go(r);toast('Deleted');
+};
+
+/* ---------- import / export ---------- */
+$('#menuBtn').onclick=()=>$('#menuDlg').showModal();
+let dl=null;(async()=>{try{dl=window.claude&&await window.claude.use('downloads')}catch(e){}})();
+async function download(filename,text,type){
+  if(dl){try{await dl.save({filename,data:new Blob([text],{type})});return}catch(e){toast('Export cancelled');return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+const csvCell=v=>/[",\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':String(v);
+const stamp=()=>new Date().toISOString().slice(0,10);
+$('#exportCsv').onclick=()=>{const rows=[['room','container','name','qty','note'],...[...S.items].sort((a,b)=>cmp(a.room,b.room)||cmp(a.container,b.container)||cmp(a.name,b.name)).map(i=>[i.room,i.container,i.name,i.qty,i.note||''])];download(`home-stash-${stamp()}.csv`,rows.map(r=>r.map(csvCell).join(',')).join('\n'),'text/csv')};
+$('#exportJson').onclick=()=>download(`home-stash-backup-${stamp()}.json`,JSON.stringify({items:S.items.map(i=>({id:i.id,...clean(i)})),places:S.places},null,1),'application/json');
+
+function parseCSV(t){const rows=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'&&t[i+1]=='"'){c+='"';i++}else if(ch=='"')q=false;else c+=ch}else if(ch=='"')q=true;else if(ch==','){r.push(c);c=''}else if(ch=='\n'||ch=='\r'){if(ch=='\r'&&t[i+1]=='\n')i++;r.push(c);rows.push(r);r=[];c=''}else c+=ch}if(c||r.length){r.push(c);rows.push(r)}return rows.filter(r=>r.some(x=>x.trim()))}
+function addItems(list){
+  const key=i=>[i.room,i.container,i.name].map(s=>String(s).toLowerCase()).join('|');
+  const have=new Set(S.items.map(key));let added=0,skipped=0;
+  for(const x of list){if(!x.name||!x.room||!x.container)continue;if(have.has(key(x))){skipped++;continue}
+    const it={id:uid(),room:x.room,container:x.container,name:x.name,qty:Math.max(0,parseInt(x.qty)||1),note:x.note||''};S.items.push(it);have.add(key(it));putItem(it);added++}
+  render();toast(`Imported ${added} item${added==1?'':'s'}`+(skipped?`, skipped ${skipped} already here`:''));
+}
+$('#importFile').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;const t=await f.text();e.target.value='';$('#menuDlg').close();
+  try{
+    if(/\.json$/i.test(f.name)){const d=JSON.parse(t);addItems(d.items||d);return}
+    const rows=parseCSV(t),head=(rows[0]||[]).map(h=>h.trim().toLowerCase()),ix=k=>head.indexOf(k);
+    if(ix('name')<0||ix('room')<0||ix('container')<0){toast('The CSV needs a header row with room, container and name.');return}
+    addItems(rows.slice(1).map(r=>({room:(r[ix('room')]||'').trim(),container:(r[ix('container')]||'').trim(),name:(r[ix('name')]||'').trim(),qty:ix('qty')>=0?r[ix('qty')]:1,note:ix('note')>=0?(r[ix('note')]||'').trim():''})));
+  }catch(err){toast('That file could not be read. Use a CSV or a Home Stash backup.')}
+};
+$('#pasteBtn').onclick=()=>{$('#menuDlg').close();$('#t-room').value=route.room||'';$('#t-text').value='';$('#pasteDlg').returnValue='';$('#pasteDlg').showModal()};
+$('#pasteDlg').addEventListener('close',()=>{
+  if($('#pasteDlg').returnValue!=='ok')return;
+  const room=$('#t-room').value.trim();let cont=route.container||'Unsorted';const out=[];
+  for(let line of $('#t-text').value.split('\n')){line=line.trim();if(!line)continue;
+    if(line.endsWith(':')||line.startsWith('#')){cont=line.replace(/^#+|:$/g,'').trim()||cont;continue}
+    let name=line,qty=1,note='',m;
+    if((m=line.match(/^(.*?)\s*(?:-|x)\s*(\d+)\s*(?:packets?|pcs?)?$/i))&&m[1]){name=m[1];qty=+m[2]}
+    else if((m=line.match(/^(.*?)\s+-\s+(.+)$/))){name=m[1];note=m[2]}
+    out.push({room,container:cont,name:name.trim(),qty,note:note.trim()})}
+  addItems(out);
+});
+boot();
+</script>
